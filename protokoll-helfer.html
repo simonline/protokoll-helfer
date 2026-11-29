@@ -1,0 +1,665 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Protokoll-Helfer für Vorstandssitzungen</title>
+<style>
+  :root {
+    --text: #1a1a1a;
+    --bg: #fdfdfd;
+    --box: #ffffff;
+    --border: #555555;
+    --accent: #00457c;
+    --accent-dark: #00305a;
+    --danger: #a02020;
+    --ok: #1a6b3c;
+  }
+  * { box-sizing: border-box; }
+  html { font-size: 20px; }
+  body {
+    font-family: Arial, Helvetica, sans-serif;
+    color: var(--text);
+    background: var(--bg);
+    margin: 0;
+    padding: 1.2rem;
+    line-height: 1.5;
+    font-size: 1rem;
+  }
+  h1 { font-size: 1.6rem; margin: 0 0 1rem 0; color: var(--accent-dark); }
+  h2 { font-size: 1.25rem; margin: 0 0 0.6rem 0; color: var(--accent-dark); }
+  .bereich {
+    background: var(--box);
+    border: 2px solid var(--border);
+    border-radius: 10px;
+    padding: 1rem 1.2rem;
+    margin-bottom: 1.2rem;
+  }
+  .raster {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.8rem;
+  }
+  @media (max-width: 700px) { .raster { grid-template-columns: 1fr; } }
+  label { display: block; font-weight: bold; margin-bottom: 0.2rem; }
+  input[type="text"], input[type="date"], input[type="number"], textarea, select {
+    font-family: inherit;
+    font-size: 1rem;
+    padding: 0.45rem 0.6rem;
+    border: 2px solid var(--border);
+    border-radius: 6px;
+    width: 100%;
+    background: #fff;
+    color: var(--text);
+  }
+  textarea { resize: vertical; min-height: 5.2rem; }
+  button {
+    font-family: inherit;
+    font-size: 1rem;
+    font-weight: bold;
+    padding: 0.55rem 1.1rem;
+    border-radius: 8px;
+    border: 2px solid var(--accent-dark);
+    background: var(--accent);
+    color: #ffffff;
+    cursor: pointer;
+    min-height: 2.6rem;
+  }
+  button:hover { background: var(--accent-dark); }
+  button.neben {
+    background: #ffffff;
+    color: var(--accent-dark);
+  }
+  button.neben:hover { background: #e8eef5; }
+  button.gefahr { background: var(--danger); border-color: #6d1414; }
+  button.gefahr:hover { background: #6d1414; }
+  button.klein { font-size: 0.9rem; padding: 0.3rem 0.7rem; min-height: 2.2rem; }
+  .knopfreihe { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-top: 0.8rem; }
+  .top {
+    border: 2px solid var(--border);
+    border-radius: 8px;
+    padding: 0.8rem 1rem;
+    margin-bottom: 1rem;
+    background: #fafafa;
+  }
+  .top-kopf { display: flex; gap: 0.6rem; align-items: center; }
+  .top-kopf .nr { font-weight: bold; font-size: 1.15rem; white-space: nowrap; }
+  .top-kopf input { flex: 1; font-weight: bold; }
+  .eintrag {
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 0.5rem 0.7rem;
+    margin: 0.5rem 0;
+    display: flex;
+    gap: 0.6rem;
+    align-items: flex-start;
+  }
+  .eintrag .inhalt { flex: 1; }
+  .art-badge {
+    display: inline-block;
+    font-size: 0.85rem;
+    font-weight: bold;
+    padding: 0.05rem 0.5rem;
+    border-radius: 4px;
+    border: 1px solid var(--border);
+    margin-bottom: 0.15rem;
+  }
+  .form-zeile { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-top: 0.6rem; }
+  .form-zeile > div { flex: 1 1 180px; }
+  .versteckt { display: none !important; }
+  .vorschau {
+    background: #ffffff;
+    border: 2px solid var(--border);
+    border-radius: 8px;
+    padding: 1rem 1.2rem;
+    min-height: 6rem;
+    white-space: pre-wrap;
+  }
+  .vorschau h3 { font-size: 1.05rem; margin: 0.9rem 0 0.3rem 0; }
+  .vorschau p { margin: 0.3rem 0; }
+  .vorschau .kopfzeile { font-weight: bold; }
+  .hinweis { font-size: 0.9rem; color: #444; margin: 0.3rem 0; }
+  .meldung {
+    position: fixed;
+    bottom: 1.2rem;
+    left: 50%;
+    transform: translateX(-50%);
+    background: var(--ok);
+    color: #fff;
+    font-weight: bold;
+    padding: 0.6rem 1.2rem;
+    border-radius: 8px;
+    display: none;
+    z-index: 10;
+  }
+</style>
+</head>
+<body>
+
+<h1>Protokoll-Helfer für Vorstandssitzungen</h1>
+
+<section class="bereich" id="kopfbereich">
+  <h2>Sitzungsdaten</h2>
+  <div class="raster">
+    <div>
+      <label for="datum">Datum</label>
+      <input type="date" id="datum">
+    </div>
+    <div>
+      <label for="ort">Ort</label>
+      <input type="text" id="ort" placeholder="z. B. Vereinsheim">
+    </div>
+    <div>
+      <label for="anwesende">Anwesende (eine Person pro Zeile)</label>
+      <textarea id="anwesende" placeholder="Vorname Nachname"></textarea>
+    </div>
+    <div>
+      <label for="leitung">Sitzungsleitung</label>
+      <input type="text" id="leitung" placeholder="Name der Sitzungsleitung">
+    </div>
+  </div>
+</section>
+
+<section class="bereich">
+  <h2>Tagesordnungspunkte</h2>
+  <div id="topliste"></div>
+  <div class="knopfreihe">
+    <button type="button" id="topHinzu">+ Tagesordnungspunkt</button>
+  </div>
+</section>
+
+<section class="bereich">
+  <h2>Live-Vorschau des Protokolls</h2>
+  <p class="hinweis">Kopf und laufender Text werden hier automatisch aktualisiert.</p>
+  <div class="vorschau" id="vorschau"></div>
+  <div class="knopfreihe">
+    <button type="button" id="kopieren">Protokoll kopieren (mit Fettformatierung)</button>
+    <button type="button" id="herunterladen">Werkzeug als HTML-Datei herunterladen</button>
+    <button type="button" id="beispiel" class="neben">Beispielsitzung laden</button>
+    <button type="button" id="loeschen" class="gefahr">Alles löschen</button>
+  </div>
+</section>
+
+<div class="meldung" id="meldung"></div>
+
+<script>
+"use strict";
+
+const SPEICHER = "protokoll-helfer-v1";
+const BEISPIEL = {
+  datum: "2025-03-12",
+  ort: "Vereinsheim, Hinterraum",
+  anwesende: ["Anna Beispiel", "Bernd Muster", "Clara Fall", "David Probier"],
+  leitung: "Anna Beispiel",
+  tops: [
+    {
+      titel: "Begrüßung und Feststellung der Beschlussfähigkeit",
+      eintraege: [
+        { art: "Diskussion", person: "", text: "Die Sitzungsleitung begrüßt alle Anwesenden und stellt fest, dass der Vorstand beschlussfähig ist.", ergebnis: "", ja: 0, nein: 0, enthaltung: 0 }
+      ]
+    },
+    {
+      titel: "Sommerfest: Datum und Budget",
+      eintraege: [
+        { art: "Wortmeldung", person: "Bernd Muster", text: "der Stellplatz für das Fest reserviert ist und das Wetter im Juli erfahrungsgemäß gut", ergebnis: "", ja: 0, nein: 0, enthaltung: 0 },
+        { art: "Diskussion", person: "", text: "ein Budget von 800 Euro für das Sommerfest benötigt wird, davon 300 Euro für Musik und 500 Euro für Bewirtung", ergebnis: "", ja: 0, nein: 0, enthaltung: 0 },
+        { art: "Beschluss", person: "", text: "das Sommerfest am 12. Juli 2025 stattfindet und ein Budget von 800 Euro bereitgestellt wird", ergebnis: "einstimmig", ja: 0, nein: 0, enthaltung: 0 }
+      ]
+    },
+    {
+      titel: "Anschaffung eines neuen Druckers",
+      eintraege: [
+        { art: "Diskussion", person: "", text: "der alte Drucker defekt ist und ein Ersatzgerät schnellstmöglich gebraucht wird", ergebnis: "", ja: 0, nein: 0, enthaltung: 0 },
+        { art: "Beschluss", person: "", text: "ein Laserdrucker bis 450 Euro angeschafft wird", ergebnis: "mehrheitlich", ja: 3, nein: 1, enthaltung: 0 },
+        { art: "Beschluss", person: "", text: "der Vorschlag, einen Leasingvertrag abzuschließen", ergebnis: "abgelehnt", ja: 0, nein: 0, enthaltung: 0 }
+      ]
+    },
+    {
+      titel: "Verschiedenes",
+      eintraege: [
+        { art: "Wortmeldung", person: "Clara Fall", text: "der nächste Termin für die Schlüsselübergabe am Vereinsheim gemeinsam abgestimmt werden soll", ergebnis: "", ja: 0, nein: 0, enthaltung: 0 }
+      ]
+    }
+  ]
+};
+
+let zustand = { datum: "", ort: "", anwesende: [], leitung: "", tops: [] };
+
+function htmlEsc(s) {
+  return String(s == null ? "" : s)
+    .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+}
+
+function satzEnde(text) {
+  const t = String(text || "").trim().replace(/\s+/g, " ");
+  if (!t) return "";
+  if (/[.!?…]["»”']?$/.test(t)) return t;
+  return t + ".";
+}
+
+function datumFormat(iso) {
+  if (!iso) return "";
+  const teile = iso.split("-");
+  if (teile.length !== 3) return iso;
+  return teile[2] + "." + teile[1] + "." + teile[0];
+}
+
+function zeigeMeldung(text) {
+  const m = document.getElementById("meldung");
+  m.textContent = text;
+  m.style.display = "block";
+  clearTimeout(window._meldTimer);
+  window._meldTimer = setTimeout(function () { m.style.display = "none"; }, 2500);
+}
+
+function lade() {
+  try {
+    const roh = localStorage.getItem(SPEICHER);
+    if (roh) {
+      const daten = JSON.parse(roh);
+      if (daten && typeof daten === "object" && Array.isArray(daten.tops)) {
+        zustand = daten;
+        return;
+      }
+    }
+  } catch (e) { /* beschädigte Daten ignorieren */ }
+  zustand = JSON.parse(JSON.stringify(BEISPIEL));
+}
+
+function speichere() {
+  try {
+    localStorage.setItem(SPEICHER, JSON.stringify(zustand));
+  } catch (e) { /* Speichern ist best-effort */ }
+}
+
+function metadatenEinlesen() {
+  zustand.datum = document.getElementById("datum").value;
+  zustand.ort = document.getElementById("ort").value;
+  zustand.leitung = document.getElementById("leitung").value;
+  zustand.anwesende = document.getElementById("anwesende").value
+    .split("\n").map(function (s) { return s.trim(); }).filter(Boolean);
+}
+
+function metadatenAnzeigen() {
+  document.getElementById("datum").value = zustand.datum || "";
+  document.getElementById("ort").value = zustand.ort || "";
+  document.getElementById("leitung").value = zustand.leitung || "";
+  document.getElementById("anwesende").value = (zustand.anwesende || []).join("\n");
+}
+
+function artKurz(art) {
+  if (art === "Wortmeldung") return "Wortmeldung";
+  if (art === "Beschluss") return "Beschluss";
+  return "Diskussion";
+}
+
+function erzeugeText(e) {
+  const inhalt = satzEnde(e.text);
+  if (!inhalt) return "";
+  if (e.art === "Wortmeldung") {
+    const person = (e.person || "").trim();
+    return (person ? person : "Eine Person") + " sagt, dass " + inhalt;
+  }
+  if (e.art === "Diskussion") {
+    return "Es wird darüber diskutiert, dass " + inhalt;
+  }
+  if (e.art === "Beschluss") {
+    if (e.ergebnis === "einstimmig") {
+      return "Der Vorstand beschließt einstimmig, dass " + inhalt;
+    }
+    if (e.ergebnis === "mehrheitlich") {
+      const ja = Number(e.ja) || 0;
+      const nein = Number(e.nein) || 0;
+      const ent = Number(e.enthaltung) || 0;
+      return "Der Vorstand beschließt mehrheitlich (" + ja + " Ja, " + nein + " Nein, " + ent + " Enthaltung), dass " + inhalt;
+    }
+    if (e.ergebnis === "abgelehnt") {
+      return "Der Vorstand lehnt den Vorschlag ab, dass " + inhalt;
+    }
+    return "Der Vorstand beschließt, dass " + inhalt;
+  }
+  return inhalt;
+}
+
+function baueVorschau() {
+  const v = document.getElementById("vorschau");
+  const zeilen = [];
+  const kopf = [];
+  if (datumFormat(zustand.datum)) kopf.push("Datum: " + htmlEsc(datumFormat(zustand.datum)));
+  if (zustand.ort) kopf.push("Ort: " + htmlEsc(zustand.ort));
+  if (zustand.anwesende && zustand.anwesende.length) kopf.push("Anwesende: " + zustand.anwesende.map(htmlEsc).join(", "));
+  if (zustand.leitung) kopf.push("Sitzungsleitung: " + htmlEsc(zustand.leitung));
+  let html = "";
+  if (kopf.length) {
+    html += '<p class="kopfzeile">' + kopf.join("<br>") + "</p>";
+  }
+  let hatInhalt = false;
+  (zustand.tops || []).forEach(function (top, i) {
+    if (!top.titel && (!top.eintraege || !top.eintraege.length)) return;
+    hatInhalt = true;
+    html += "<h3>" + (i + 1) + ". " + htmlEsc(top.titel || "Ohne Titel") + "</h3>";
+    (top.eintraege || []).forEach(function (e) {
+      const satz = erzeugeText(e);
+      if (satz) html += "<p>" + htmlEsc(satz) + "</p>";
+    });
+  });
+  if (!hatInhalt && !kopf.length) {
+    html = "<p>Es sind noch keine Daten eingetragen.</p>";
+  }
+  v.innerHTML = html;
+}
+
+function renderTopliste() {
+  const liste = document.getElementById("topliste");
+  liste.innerHTML = "";
+  if (!zustand.tops.length) {
+    liste.innerHTML = '<p class="hinweis">Noch kein Tagesordnungspunkt angelegt.</p>';
+  }
+  zustand.tops.forEach(function (top, ti) {
+    const box = document.createElement("div");
+    box.className = "top";
+
+    const kopf = document.createElement("div");
+    kopf.className = "top-kopf";
+    const nr = document.createElement("span");
+    nr.className = "nr";
+    nr.textContent = "TOP " + (ti + 1) + ":";
+    const titel = document.createElement("input");
+    titel.type = "text";
+    titel.placeholder = "Titel des Tagesordnungspunkts";
+    titel.value = top.titel || "";
+    titel.addEventListener("input", function () {
+      top.titel = titel.value;
+      speichere();
+      baueVorschau();
+    });
+    const loesch = document.createElement("button");
+    loesch.type = "button";
+    loesch.className = "gefahr klein";
+    loesch.textContent = "TOP löschen";
+    loesch.addEventListener("click", function () {
+      if (confirm("Tagesordnungspunkt „" + (top.titel || "Ohne Titel") + "“ mit allen Einträgen löschen?")) {
+        zustand.tops.splice(ti, 1);
+        speichere();
+        renderTopliste();
+        baueVorschau();
+      }
+    });
+    kopf.appendChild(nr);
+    kopf.appendChild(titel);
+    kopf.appendChild(loesch);
+    box.appendChild(kopf);
+
+    top.eintraege.forEach(function (e, ei) {
+      const zeile = document.createElement("div");
+      zeile.className = "eintrag";
+      const inhalt = document.createElement("div");
+      inhalt.className = "inhalt";
+      inhalt.innerHTML = '<span class="art-badge">' + artKurz(e.art) + "</span>" +
+        htmlEsc(erzeugeText(e));
+      const weg = document.createElement("button");
+      weg.type = "button";
+      weg.className = "neben klein";
+      weg.textContent = "Löschen";
+      weg.addEventListener("click", function () {
+        top.eintraege.splice(ei, 1);
+        speichere();
+        renderTopliste();
+        baueVorschau();
+      });
+      zeile.appendChild(inhalt);
+      zeile.appendChild(weg);
+      box.appendChild(zeile);
+    });
+
+    box.appendChild(erzeugeFormular(top));
+    liste.appendChild(box);
+  });
+}
+
+function erzeugeFormular(top) {
+  const form = document.createElement("div");
+  form.className = "form-zeile eingabeformular";
+
+  const artBox = document.createElement("div");
+  artBox.innerHTML = '<label>Art</label>';
+  const art = document.createElement("select");
+  ["Wortmeldung", "Diskussion", "Beschluss"].forEach(function (a) {
+    const o = document.createElement("option");
+    o.value = a; o.textContent = a;
+    art.appendChild(o);
+  });
+  artBox.appendChild(art);
+
+  const personBox = document.createElement("div");
+  personBox.innerHTML = '<label>Person</label>';
+  const person = document.createElement("select");
+  function personOptionen() {
+    person.innerHTML = '<option value="">– Person wählen –</option>';
+    zustand.anwesende.forEach(function (p) {
+      const o = document.createElement("option");
+      o.value = p; o.textContent = p;
+      person.appendChild(o);
+    });
+  }
+  personOptionen();
+  personBox.appendChild(person);
+
+  const ergebnisBox = document.createElement("div");
+  ergebnisBox.innerHTML = '<label>Ergebnis</label>';
+  const ergebnis = document.createElement("select");
+  [["", "– Ergebnis wählen –"], ["einstimmig", "Einstimmig"], ["mehrheitlich", "Mehrheitlich"], ["abgelehnt", "Abgelehnt"]].forEach(function (p) {
+    const o = document.createElement("option");
+    o.value = p[0]; o.textContent = p[1];
+    ergebnis.appendChild(o);
+  });
+  ergebnisBox.appendChild(ergebnis);
+
+  const stimmenBox = document.createElement("div");
+  stimmenBox.style.flexBasis = "100%";
+  stimmenBox.className = "versteckt";
+  stimmenBox.innerHTML = '<label>Stimmen</label>';
+  const stimmenZeile = document.createElement("div");
+  stimmenZeile.className = "form-zeile";
+  stimmenZeile.style.marginTop = "0";
+  function stimmenFeld(beschriftung, feld) {
+    const w = document.createElement("div");
+    w.innerHTML = '<label>' + beschriftung + '</label>';
+    const inp = document.createElement("input");
+    inp.type = "number";
+    inp.min = "0";
+    inp.value = String(Number(feld) || 0);
+    w.appendChild(inp);
+    stimmenZeile.appendChild(w);
+    return inp;
+  }
+  const ja = stimmenFeld("Ja-Stimmen", 3);
+  const nein = stimmenFeld("Nein-Stimmen", 0);
+  const ent = stimmenFeld("Enthaltungen", 1);
+  stimmenBox.appendChild(stimmenZeile);
+
+  const textBox = document.createElement("div");
+  textBox.style.flexBasis = "100%";
+  textBox.innerHTML = '<label>Inhalt</label>';
+  const text = document.createElement("input");
+  text.type = "text";
+  text.placeholder = "Inhalt des Eintrags … (Enter speichert)";
+  textBox.appendChild(text);
+
+  const speichernBox = document.createElement("div");
+  speichernBox.style.flexBasis = "100%";
+  const speichern = document.createElement("button");
+  speichern.type = "button";
+  speichern.textContent = "Eintrag speichern";
+  speichernBox.appendChild(speichern);
+
+  function layout() {
+    personBox.classList.toggle("versteckt", art.value !== "Wortmeldung");
+    ergebnisBox.classList.toggle("versteckt", art.value !== "Beschluss");
+    stimmenBox.classList.toggle("versteckt", !(art.value === "Beschluss" && ergebnis.value === "mehrheitlich"));
+  }
+  art.addEventListener("change", function () { layout(); text.focus(); });
+  ergebnis.addEventListener("change", layout);
+  layout();
+
+  function eintragHinzufuegen() {
+    const inhaltText = text.value.trim();
+    if (!inhaltText) {
+      text.focus();
+      return;
+    }
+    const e = {
+      art: art.value,
+      person: art.value === "Wortmeldung" ? person.value : "",
+      text: inhaltText,
+      ergebnis: art.value === "Beschluss" ? ergebnis.value : "",
+      ja: Number(ja.value) || 0,
+      nein: Number(nein.value) || 0,
+      enthaltung: Number(ent.value) || 0
+    };
+    top.eintraege.push(e);
+    speichere();
+    renderTopliste();
+    baueVorschau();
+    const formen = document.querySelectorAll("#topliste .eingabeformular");
+    const zielform = formen[formen.length - 1];
+    if (zielform) {
+      const ziel = zielform.querySelector("input[type='text']");
+      if (ziel) ziel.focus();
+    }
+  }
+  speichern.addEventListener("click", eintragHinzufuegen);
+  text.addEventListener("keydown", function (ev) {
+    if (ev.key === "Enter") {
+      ev.preventDefault();
+      eintragHinzufuegen();
+    }
+  });
+
+  form.appendChild(artBox);
+  form.appendChild(personBox);
+  form.appendChild(ergebnisBox);
+  form.appendChild(stimmenBox);
+  form.appendChild(textBox);
+  form.appendChild(speichernBox);
+  return form;
+}
+
+function protokollAlsHtml() {
+  return '<!DOCTYPE html><html><head><meta charset="utf-8"></head><body>' +
+    document.getElementById("vorschau").innerHTML +
+    "</body></html>";
+}
+
+function kopieren() {
+  const quellHtml = protokollAlsHtml();
+  const klartext = document.getElementById("vorschau").innerText;
+  function erfolg() { zeigeMeldung("Protokoll kopiert – kann direkt in Word eingefügt werden."); }
+  function fehlgeschlagen() { fallbackKopieren(quellHtml, klartext, erfolg); }
+  if (navigator.clipboard && window.ClipboardItem && navigator.clipboard.write) {
+    const item = new ClipboardItem({
+      "text/html": new Blob([quellHtml], { type: "text/html" }),
+      "text/plain": new Blob([klartext], { type: "text/plain" })
+    });
+    navigator.clipboard.write([item]).then(erfolg, fehlgeschlagen);
+  } else {
+    fehlgeschlagen();
+  }
+}
+
+function fallbackKopieren(quellHtml, klartext, erfolg) {
+  const wirt = document.createElement("div");
+  wirt.contentEditable = "true";
+  wirt.style.position = "fixed";
+  wirt.style.left = "-9999px";
+  wirt.innerHTML = quellHtml.replace(/^[\s\S]*<body>/, "").replace(/<\/body>[\s\S]*$/, "");
+  document.body.appendChild(wirt);
+  const bereich = document.createRange();
+  bereich.selectNodeContents(wirt);
+  const auswahl = window.getSelection();
+  auswahl.removeAllRanges();
+  auswahl.addRange(bereich);
+  let ok = false;
+  try { ok = document.execCommand("copy"); } catch (e) { ok = false; }
+  auswahl.removeAllRanges();
+  document.body.removeChild(wirt);
+  if (ok) {
+    erfolg();
+  } else {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(klartext).then(function () {
+        zeigeMeldung("Nur Text kopiert (ohne Formatierung).");
+      }, function () {
+        zeigeMeldung("Kopieren nicht möglich – Vorschau bitte markieren und manuell kopieren.");
+      });
+    } else {
+      zeigeMeldung("Kopieren nicht möglich – Vorschau bitte markieren und manuell kopieren.");
+    }
+  }
+}
+
+function herunterladen() {
+  const quell = "<!DOCTYPE html>\n" + document.documentElement.outerHTML;
+  const blob = new Blob([quell], { type: "text/html" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = "protokoll-helfer.html";
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+  zeigeMeldung("protokoll-helfer.html wird heruntergeladen.");
+}
+
+function beispielLaden() {
+  if (!confirm("Die Beispielsitzung laden? Die aktuellen Eingaben werden dabei ersetzt.")) return;
+  zustand = JSON.parse(JSON.stringify(BEISPIEL));
+  speichere();
+  metadatenAnzeigen();
+  renderTopliste();
+  baueVorschau();
+  zeigeMeldung("Beispielsitzung geladen.");
+}
+
+function allesLoeschen() {
+  if (!confirm("Wirklich alle Daten löschen? Das kann nicht rückgängig gemacht werden.")) return;
+  zustand = { datum: "", ort: "", anwesende: [], leitung: "", tops: [] };
+  try { localStorage.removeItem(SPEICHER); } catch (e) { /* egal */ }
+  metadatenAnzeigen();
+  renderTopliste();
+  baueVorschau();
+  zeigeMeldung("Alles gelöscht.");
+}
+
+document.getElementById("datum").addEventListener("input", function () { metadatenEinlesen(); speichere(); baueVorschau(); });
+document.getElementById("ort").addEventListener("input", function () { metadatenEinlesen(); speichere(); baueVorschau(); });
+document.getElementById("leitung").addEventListener("input", function () { metadatenEinlesen(); speichere(); baueVorschau(); });
+document.getElementById("anwesende").addEventListener("input", function () {
+  metadatenEinlesen();
+  speichere();
+  renderTopliste();
+  baueVorschau();
+});
+document.getElementById("topHinzu").addEventListener("click", function () {
+  zustand.tops.push({ titel: "", eintraege: [] });
+  speichere();
+  renderTopliste();
+  baueVorschau();
+  const inputs = document.querySelectorAll("#topliste .top input[type='text']");
+  if (inputs.length) inputs[inputs.length - 1].focus();
+});
+document.getElementById("kopieren").addEventListener("click", kopieren);
+document.getElementById("herunterladen").addEventListener("click", herunterladen);
+document.getElementById("beispiel").addEventListener("click", beispielLaden);
+document.getElementById("loeschen").addEventListener("click", allesLoeschen);
+
+lade();
+metadatenAnzeigen();
+renderTopliste();
+baueVorschau();
+</script>
+</body>
+</html>
